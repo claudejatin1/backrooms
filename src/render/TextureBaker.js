@@ -39,8 +39,8 @@ export const RECIPES = {
   carpet: { size: 2.4, depth: 0.012, glsl: `
   void mat(vec2 uv,out vec3 c,out float h,out float r,out float m){
    float tuft=vn(uv*420.,vec2(420.))*.55+vn(uv*210.+vec2(.5),vec2(210.))*.45; float wear=fbm(uv,4.,6), lay=fbm2(uv,vec2(14.,9.),4);
-   vec3 w=wor(uv,150.); c=mix(uC1,uC2,ss(.30,.70,wear)); c=mix(c,uC2*.62,ss(.52,.72,lay)*.55); c*=.52+.75*tuft; c*=.85+.3*w.z;
-   float st=ss(.60,.72,fbm(uv+.4,3.,6)); c=mix(c,uC3,st*.65); float cr=ss(.63,.66,fbm(uv+.17,6.,5)); c*=1.-.25*cr;
+   vec3 w=wor(uv,150.); c=mix(uC1,uC2,ss(.25,.75,wear)*.75); c=mix(c,uC2*.62,ss(.50,.75,lay)*.35); c*=.52+.75*tuft; c*=.85+.3*w.z;
+   float st=ss(.60,.74,fbm(uv+.4,3.,6)); c=mix(c,uC3,st*.4); float cr=ss(.63,.66,fbm(uv+.17,6.,5)); c*=1.-.25*cr;
    h=.65*tuft+.25*lay+.2*wear-.2*st; r=.97-.25*st; m=0.; }`, c: ['#8d7434', '#5e4a20', '#2a1f0d'] },
   ceiltile: { size: 2.4, depth: 0.010, glsl: `
   void mat(vec2 uv,out vec3 c,out float h,out float r,out float m){
@@ -72,7 +72,7 @@ export const RECIPES = {
    float y=uv.y*3.; float a=fbm(uv,4.,6),b=fbm(uv+.2,48.,3); float lower=1.-ss(1.395,1.405,y); float ln=line(y-1.43,.03);
    vec3 up=uC1*(.86+.22*a),lo=uC2*(.82+.25*a); c=mix(up,lo,lower); c=mix(c,vec3(.02),ln*.7);
    vec2 bq=vec2(uv.x*7.5+.5*mod(floor(uv.y*15.),2.),uv.y*15.); vec2 q=fract(bq)-.5; float mort=ss(.44,.485,max(abs(q.x)+.02,abs(q.y)-.0+.0)); mort=max(ss(.47,.49,abs(q.x)),ss(.42,.47,abs(q.y)));
-   float chip=ss(.60,.63,fbm(uv+.45,7.,6)+.05*mort); c=mix(c,vec3(.27,.25,.22)*(.7+.5*b),chip); float drip=ss(.60,.85,fbm2(uv+.3,vec2(34.,2.),4)); c=mix(c,uC3,drip*.45);
+   float chip=ss(.645,.675,fbm(uv+.45,7.,6)+.05*mort); c=mix(c,vec3(.17,.16,.14)*(.7+.5*b),chip); float drip=ss(.60,.85,fbm2(uv+.3,vec2(34.,2.),4)); c=mix(c,uC3,drip*.45);
    h=.5-.35*mort-.25*chip+.08*b+.05*a; r=mix(.42,.9,chip)+.12*b; m=0.; }`, c: ['#8b8a74', '#2f4a40', '#2b1c0e'] },
   grate: { size: 1.2, depth: 0.012, glsl: `
   void mat(vec2 uv,out vec3 c,out float h,out float r,out float m){
@@ -81,7 +81,7 @@ export const RECIPES = {
    c=mix(uC1,uC2,a)+bump*.035; c=mix(c,uC3*(.5+.8*fbm(uv,50.,3)),rust*.7); c*=1.-.6*jt; h=.5+.45*bump-.6*jt+.05*rust; r=.48+.4*rust-.12*bump; m=.75*(1.-rust*.8); }`, c: ['#4a4a49', '#2e2f30', '#45240f'] },
   epoxy: { size: 3.6, depth: 0.002, glsl: `
   void mat(vec2 uv,out vec3 c,out float h,out float r,out float m){
-   float a=fbm(uv,3.,6),b=fbm(uv+.4,60.,3); c=mix(uC1,uC2,a)*(.9+.14*b); float chip=ss(.63,.65,fbm(uv+.2,8.,6)); c=mix(c,vec3(.26,.25,.23)*(.7+.5*b),chip);
+   float a=fbm(uv,3.,6),b=fbm(uv+.4,60.,3); c=mix(uC1,uC2,a)*(.9+.14*b); float chip=ss(.665,.69,fbm(uv+.2,8.,6)); c=mix(c,vec3(.15,.145,.13)*(.7+.5*b),chip);
    float sc=ss(.72,.8,fbm2(uv,vec2(4.,90.),3))+ss(.74,.8,fbm2(uv+.3,vec2(90.,4.),3)); c*=1.-.18*sc; float d=ss(.5,.75,fbm(uv+.6,4.,5)); c=mix(c,uC3,d*.45);
    h=.5-.5*chip+.06*b-.05*sc; r=.26+.5*chip+.22*d+.16*sc; m=0.; }`, c: ['#4d5a52', '#3a463f', '#17150f'] },
   // --- Office ----------------------------------------------------------------

@@ -85,7 +85,9 @@ export class World {
       p.m = M.clone().compose(new THREE.Vector3(p.x, p.y, p.z), q.clone().setFromEuler(e.set(p.rx || 0, p.rot, p.rz || 0, 'YXZ')), new THREE.Vector3(p.scale, p.scale, p.scale)); p.seed = r.f(1); p.lit = p.lit ?? 1; p.chunk = clamp((p.z / (CH * U)) | 0, 0, this.chh - 1) * this.cw + clamp((p.x / (CH * U)) | 0, 0, this.cw - 1); p.set = g; g.list.push(p);
       if (p.solid) this._propCollider(p);
     }
-    this.sets = []; for (const g of groups.values()) { const geo = propGeometry(g.type, g.v).clone(), n = g.list.length; g.seed = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2); geo.setAttribute('aSeed', g.seed); const im = new THREE.InstancedMesh(geo, this.mP, n); im.frustumCulled = false; im.receiveShadow = true; const s = PROPS[g.type].s; g.size = Math.hypot(...s); im.castShadow = g.size > 0.4 && !PROPS[g.type].wall; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); g.im = im; this.group.add(im); this.sets.push(g); }
+    // every kind of object is one instanced draw close up and one simplified draw further away
+    const mk = (g, lo) => { const geo = propGeometry(g.type, g.v, lo).clone(), n = g.list.length, seed = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2); geo.setAttribute('aSeed', seed); const im = new THREE.InstancedMesh(geo, this.mP, n); im.frustumCulled = false; im.receiveShadow = true; im.castShadow = !lo && g.size > 0.4 && !PROPS[g.type].wall; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.count = 0; this.group.add(im); return { im, seed, n: 0 }; };
+    this.sets = []; for (const g of groups.values()) { g.size = Math.hypot(...PROPS[g.type].s); g.near = mk(g, false); g.far = g.near.im.geometry.index.count > 900 ? mk(g, true) : null; this.sets.push(g); }
   }
   _propCollider(p) { const s = PROPS[p.type].s; p.col = this.addCollider({ x: p.x, z: p.z, hw: (s[0] / 2) * p.scale, hd: (s[2] / 2) * p.scale, rot: p.rot, y0: p.y, y1: p.y + s[1] * p.scale, prop: p, round: ['barrel', 'boiler', 'fountain', 'planter', 'clockColumn', 'deadPlant', 'trash'].includes(p.type) }); }
   addCollider(c) {
@@ -150,7 +152,8 @@ export class World {
   }
   _compact(cam) {
     this.dirty = false; const e = cam.matrixWorld.elements, fx = -e[8], fz = -e[10], fl = Math.hypot(fx, fz) || 1, X = cam.position.x, Z = cam.position.z, k = (this.kit.q.propDist || 26);
-    for (const g of this.sets) { let n = 0; const arr = g.im.instanceMatrix.array, sd = g.seed.array, max = Math.min(70, 6 + g.size * k); for (const p of g.list) { if (p.hidden || this.t - this.seen[p.chunk] > 1.2) continue; const dx = p.x - X, dz = p.z - Z, d = Math.hypot(dx, dz); if (d > max) continue; if (d > 5 + g.size && !this.kit.mirror && (dx * fx + dz * fz) / fl < d * 0.18 - g.size) continue; p.m.toArray(arr, n * 16); sd[n * 2] = p.seed; sd[n * 2 + 1] = p.lit; n++; } g.im.count = n; g.im.visible = n > 0; if (n) { g.im.instanceMatrix.needsUpdate = true; g.seed.needsUpdate = true; } }
+    const lod = this.kit.q.lod || 12; for (const g of this.sets) { const N = g.near, F = g.far; N.n = 0; if (F) F.n = 0; const max = Math.min(this.kit.q.far, 6 + g.size * k), sw = lod * clamp(g.size * 0.7, 0.45, 1.6); for (const p of g.list) { if (p.hidden || this.t - this.seen[p.chunk] > 1.2) continue; const dx = p.x - X, dz = p.z - Z, d = Math.hypot(dx, dz); if (d > max) continue; if (d > 5 + g.size && (dx * fx + dz * fz) / fl < d * 0.18 - g.size) continue; const o = F && d > sw ? F : N, n = o.n++; p.m.toArray(o.im.instanceMatrix.array, n * 16); o.seed.array[n * 2] = p.seed; o.seed.array[n * 2 + 1] = p.lit; }
+      for (const o of F ? [N, F] : [N]) { o.im.count = o.n; o.im.visible = o.n > 0; if (o.n) { o.im.instanceMatrix.needsUpdate = true; o.seed.needsUpdate = true; } } }
   }
   dispose() { this.group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); if (o.geometry) o.geometry.dispose(); }); [...this.mW, ...this.mF, ...this.mC, this.mP, ...(this.signMats || [])].forEach((m) => m.dispose()); this.disposables.forEach((d) => d.dispose()); this.rad?.dispose(); this.group.removeFromParent(); }
 }

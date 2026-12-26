@@ -1,3 +1,5 @@
 // Floor order. Each module owns its plan, its look and its puzzle.
 import level0 from './level0.js';
-export const LEVELS = [level0];
+import level1 from './level1.js';
+import level2 from './level2.js';
+export const LEVELS = [level0, level1, level2];

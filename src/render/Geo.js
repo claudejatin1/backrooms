@@ -17,7 +17,7 @@ export class Geo {
   quad(a, b, c, d) { this.ix.push(a, b, c, a, c, d); }
   // bevelled box centred on x,z with its base at y; tx,tz taper the top
   box(x, y, z, w, h, d, b = 0.008, tx = 1, tz = 1) {
-    b = Math.min(b, w * 0.45, h * 0.45, d * 0.45); const X = w / 2, Y = h, Z = d / 2, id = {};
+    b = Geo.lo ? 0 : Math.min(b, w * 0.45, h * 0.45, d * 0.45); const X = w / 2, Y = h, Z = d / 2, id = {};
     const P = (sx, sy, sz, ax) => {
       const k = sx + 2 + (sy + 2) * 5 + (sz + 2) * 25 + ax * 125; if (id[k] !== undefined) return id[k];
       const px = sx * (ax === 0 ? X : X - b), py = sy > 0 ? (ax === 1 ? Y : Y - b) : ax === 1 ? 0 : b, pz = sz * (ax === 2 ? Z : Z - b), t = sy > 0 ? 1 : 0;
@@ -38,6 +38,7 @@ export class Geo {
   }
   // surface of revolution around y. prof: [[r,y],...]; sharp profile corners are split
   lathe(x, y, z, prof, seg = 16, a0 = 0, a1 = Math.PI * 2, smooth = false) {
+    if (Geo.lo) { seg = Math.max(5, Math.round(seg * 0.4)); if (prof.length > 6) prof = prof.filter((_, i) => i % 2 === 0 || i === prof.length - 1); }
     const rows = [];
     for (let i = 0; i < prof.length - 1; i++) {
       const [r0, y0] = prof[i], [r1, y1] = prof[i + 1], l = Math.hypot(r1 - r0, y1 - y0) || 1, nr = (y1 - y0) / l, ny = -(r1 - r0) / l;
@@ -53,6 +54,7 @@ export class Geo {
   sphere(x, y, z, r, seg = 12, sy = 1) { const p = []; for (let i = 0; i <= seg / 2; i++) { const a = -Math.PI / 2 + (Math.PI * i) / (seg / 2); p.push([Math.max(0, Math.cos(a) * r), Math.sin(a) * r * sy]); } return this.lathe(x, y, z, p, seg, 0, Math.PI * 2, true); }
   // swept tube along points
   tube(pts, r, seg = 8, closedCaps = true) {
+    if (Geo.lo) { seg = Math.max(3, seg >> 1); if (pts.length > 6 && typeof r !== 'function') pts = pts.filter((_, i) => i % 2 === 0 || i === pts.length - 1); }
     const P = pts.map((p) => new THREE.Vector3(...p)), base = this.p.length / 3, N = new THREE.Vector3(), B = new THREE.Vector3(), t = new THREE.Vector3(), t0 = new THREE.Vector3(); 
     for (let i = 0; i < P.length; i++) {
       t.copy(P[Math.min(i + 1, P.length - 1)]).sub(P[Math.max(i - 1, 0)]).normalize();
@@ -76,6 +78,7 @@ export class Geo {
   plane(x, y, z, w, h, n = 'z') { const v = n === 'z' ? [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => this.vert(x + (a * w) / 2, y + (b * h) / 2, z, 0, 0, 1)) : [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b]) => this.vert(x + (a * w) / 2, y, z + (b * h) / 2, 0, 1, 0)); this.quad(...v); return this; }
   // sheet of paper / cloth with soft sag
   sheet(x, y, z, w, d, ry = 0, sag = 0.006, seg = 4) {
+    if (Geo.lo) seg = 1;
     this.push(x, y, z, 0, ry, 0); const b = this.p.length / 3;
     for (let j = 0; j <= seg; j++) for (let i = 0; i <= seg; i++) { const u = i / seg - 0.5, v = j / seg - 0.5; this.vert(u * w, sag * (Math.sin(i * 2.1 + j * 1.3) * 0.5 + 0.6), v * d, Math.sin(i * 2.1) * 0.15, 1, Math.sin(j * 1.7) * 0.15); }
     for (let j = 0; j < seg; j++) for (let i = 0; i < seg; i++) { const a = b + j * (seg + 1) + i; this.quad(a, a + seg + 1, a + seg + 2, a + 1); }
@@ -87,3 +90,5 @@ export class Geo {
     g.setIndex(this.ix); g.computeBoundingSphere(); g.computeBoundingBox(); return g;
   }
 }
+// set while building the distant version of a model: no bevels, coarse curves
+Geo.lo = false;

@@ -35,13 +35,27 @@ export const LOOT = { battery: 5, bottle: 4, medkit: 1.5, tea: 2, flare: 1.4, no
 
 // A place where somebody lasted a while. Sanity recovers here and creatures stay out.
 export function shelter(gen, r, note, o = {}) {
-  const g = gen.rng, x = r.cx, z = r.cz; gen.prop('campLamp', x, z, 0, { fixtureFor: 1 }); const l = gen.light(x, z, { y: 1.1, color: [1, 0.62, 0.28], I: 0.75, radius: 6, w: 0.2, d: 0.2, panel: false, flicker: 1, warm: true }); gen.props.at(-1).lightId = l.id; l.fixProp = gen.props.at(-1);
+  const g = gen.rng, x = r.cx, z = r.cz; gen.prop('campLamp', x, z, 0, { fixtureFor: 1 }); const l = gen.light(x, z, { y: 1.1, color: [1, 0.62, 0.28], I: 1.9, radius: 8, w: 0.2, d: 0.2, panel: false, flicker: 1, warm: true }); gen.props.at(-1).lightId = l.id; l.fixProp = gen.props.at(-1);
   gen.prop('sleepingBag', x - 1.1, z + 0.2, 0.2); if (g.chance(0.7)) gen.prop('sleepingBag', x + 1.15, z - 0.2, -0.35); gen.prop('cans', x + 0.35, z + 0.75); gen.prop('paperScatter', x - 0.3, z - 0.8); gen.item('note', x + 0.05, 0.02, z + 0.45, { note, y: 0.02 }); gen.item('tea', x + 0.6, 0, z + 0.3); gen.item(g.pick(['battery', 'medkit']), x - 0.45, 0, z + 0.6); gen.item('save', x, 0, z, { zone: true, r: Math.min(r.w, r.h) * U * 0.6 }); r.shelter = true;
 }
 // Sealed room with a floor-plan fragment and an emergency hatch: the second way out.
 export function vault(gen, r, frag, o = {}) {
   gen.item('plan', r.cx + 0.4, 0.02, r.cz - 0.2, { frag }); gen.use('hatch', r.cx - 0.6, 0.1, r.cz + 0.3, { r: 0.6 }); r.vault = true; if (!o.dark) gen.light(r.cx, r.cz, { fix: 'bulb', y: (r.ceil || 2.4) - 0.6, w: 0.2, d: 0.2, I: 0.5, radius: 5, color: [1, 0.66, 0.34], flicker: 1, hang: r.ceil || 2.4 });
 }
+// A small room dug into solid ground beside open floor, joined by a crawl duct or a short passage.
+export function nook(gen, w, h, o = {}) {
+  const m = gen.map, r = gen.rng; for (let t = 0; t < 900; t++) {
+    const x = r.i(4, m.w - w - 5), z = r.i(4, m.h - h - 5); let ok = true; for (let j = z - 2; j < z + h + 2 && ok; j++) for (let i = x - 2; i < x + w + 2; i++) if (!m.solid[m.i(i, j)] || m.resv[m.i(i, j)]) { ok = false; break; } if (!ok) continue; if (o.far && Math.hypot((x + w / 2) * U - o.far.x, (z + h / 2) * U - o.far.z) < (o.min || 20)) continue;
+    const q = gen.room(x, z, w, h, { ceil: 2.4, seal: true, border: 1, ...o }), v = gen.ventTo(q, undefined, { want: 4, max: t > 500 ? 30 : 14, ...(o.crawl ? {} : { ceil: Math.min(2.2, o.ceil || 2.4) }) }); if (v) return Object.assign(q, { v }); gen.rooms.pop(); m.fill(x, z, w, h); for (let j = z - 1; j <= z + h; j++) for (let i = x - 1; i <= x + w; i++) { m.resv[m.i(i, j)] = 0; m.room[m.i(i, j)] = -1; }
+  } return null;
+}
+// The two rooms every floor owes the player.
+export function extras(gen, frag, note, o = {}) {
+  const s = nook(gen, 14, 11, { name: 'Shelter', ...o }); if (s) shelter(gen, s, note); const v = nook(gen, 10, 10, { name: 'Sealed room', crawl: true, ...o, far: gen.spawn }) || nook(gen, 9, 9, { name: 'Sealed room', crawl: true, ...o }); if (v) { vault(gen, v, frag); gen.use('grille', v.v.x, 0.5, v.v.z, { rot: v.v.rot, r: 0.6 }); } return { s, v };
+}
+// furniture along walls and out on the floor
+export function dress(gen, wall, n, floor = {}, m = 0, any = null) { for (let i = 0; i < n; i++) gen.wallProp(gen.rng.weighted(wall), any, { tries: 5 }); if (!m) return; gen.measure(); let c = 0; for (const p of gen.floorSpots(m * 2, (q) => !gen.rooms[q.room]?.shelter)) { if (gen.tryProp(gen.rng.weighted(floor), p.x, p.z, gen.rng.f(6.28)) && ++c >= m) break; } }
+export function stains(gen, n, blood = 0.12, a = 0.8) { for (const p of gen.floorSpots(n)) gen.stain(p.x, p.z, gen.rng.f(0.5, 2), gen.rng.chance(blood) ? 'blood' : 'wet', gen.rng.f(0.35, a)); }
 // Direction signs that really do lead somewhere: each arrow follows the walking route.
 export const arrowPlate = (text, dir, o = {}) => (g, w, h) => { const bg = o.bg || '#2a2620', fg = o.fg || '#cbbf9a'; g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = g.strokeStyle = fg; g.lineWidth = h * 0.035; g.strokeRect(h * 0.08, h * 0.08, w - h * 0.16, h * 0.84); const s = h * 0.24, x = dir < 0 ? h * 0.5 : w - h * 0.5; g.lineWidth = h * 0.09; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(x - dir * s, h / 2); g.lineTo(x + dir * s, h / 2); g.moveTo(x + dir * s * 0.2, h / 2 - s * 0.75); g.lineTo(x + dir * s, h / 2); g.lineTo(x + dir * s * 0.2, h / 2 + s * 0.75); g.stroke(); let fs = h * 0.44; g.font = `700 ${fs}px "Arial Narrow",Arial,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const k = g.measureText(text).width, m = w - h * 1.25; if (k > m) { fs *= m / k; g.font = `700 ${fs}px "Arial Narrow",Arial,sans-serif`; } g.fillText(text, w / 2 - dir * h * 0.38, h * 0.53); };
 export function arrows(gen, target, n, text, o = {}) {

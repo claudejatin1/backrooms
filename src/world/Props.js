@@ -121,7 +121,7 @@ def('drawerBox', [0.42, 0.28, 0.5], (g) => { g.mat('#68695e', T.PAINT).box(0, 0,
 export const PROPS = P;
 const cache = new Map();
 // Shared geometry for one variant of a prop.
-export function propGeometry(name, variant = 0) {
-  const k = name + '#' + variant; if (cache.has(k)) return cache.get(k);
-  const g = new Geo(); P[name].build(g, new RNG(name.length * 977 + variant * 131 + name.charCodeAt(0) * 17 + 5)); const geo = g.build(); cache.set(k, geo); return geo;
+export function propGeometry(name, variant = 0, lo = false) {
+  const k = name + '#' + variant + (lo ? 'lo' : ''); if (cache.has(k)) return cache.get(k); Geo.lo = lo;
+  const g = new Geo(); try { P[name].build(g, new RNG(name.length * 977 + variant * 131 + name.charCodeAt(0) * 17 + 5)); } finally { Geo.lo = false; } const geo = g.build(); cache.set(k, geo); return geo;
 }
