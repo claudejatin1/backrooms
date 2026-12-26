@@ -6,13 +6,11 @@ Built with Three.js, Web Audio and plain ES modules. There are no asset files: e
 
 ## Play
 
-Serve the folder with any static server and open it:
+Live: https://claudejatin1.github.io/backrooms/
 
-```
-npx serve .
-```
+To keep a copy, download `unlet.html`. It is the whole game in one file and opens in a browser without a server or a connection.
 
-ES modules do not load from `file://`, so opening `index.html` by double-click will not work.
+To work on the source, serve the folder with any static server (`npx serve .`), because ES modules do not load from `file://`. After changing it, run `npm i esbuild && node tools/build.mjs` to rebuild `unlet.html`.
 
 ## Controls
 
