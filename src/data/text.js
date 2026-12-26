@@ -36,6 +36,10 @@ export const DEATHS = {
   wake: ['Something had been swimming in step with you.', 'It hears wading. Climb onto dry blocks when the ripples turn your way.']
 };
 export const HINTS = {
+  tenant: ['Do not stare at it. Keep four steps away, or run and hide.', 'Do not stare at it. Keep four steps away, or run and hide.'],
+  vigil: ['It waits in the dark. Look away, and get to a lit room if it comes.', 'It waits in the dark. Look away, and get to a lit room if it comes.'],
+  concierge: ['It only moves when you are not looking.', 'It only moves when you are not looking.'],
+  wake: ['Something is swimming. Climb onto a dry block.', 'Something is swimming. Climb onto a dry block.'],
   move: ['WASD to walk, mouse to look. Shift runs, Ctrl crouches.', 'Left thumb walks, right thumb looks. Push the stick to its edge to run.'],
   use: ['E interacts with whatever is under the dot.', 'Tap the hand button when a prompt appears.'],
   light: ['F toggles the flashlight, Q changes the beam, R loads a battery.', 'Tap the torch button. Hold it to change the beam.'],

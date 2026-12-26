@@ -10,7 +10,7 @@ export default {
     ambient: [0.006, 0.008, 0.01], bounce: [0.4, 0.42, 0.42], fog: 0.022, fogColor: [0.86, 0.94, 1], wet: 0.9, grime: 1, exposure: 1.18, tint: [0.94, 1, 1.03], lift: [0.1, 0.3, 0.45], sat: 0.86, con: 0.55
   },
   ambience: { bed: 'rumble', bed2: 'wind', events: ['clang', 'fall', 'groan', 'machine', 'steps', 'drip', 'clang'], music: 0.35 },
-  creatures: [{ kind: 'hark', n: 1, delay: 75 }, { kind: 'vigil', n: 1, delay: 220 }],
+  creatures: [{ kind: 'hark', n: 1, delay: 40 }, { kind: 'vigil', n: 1, delay: 140 }],
   generate(seed, o = {}) {
     const gen = new Gen(seed, 310, 300, 6.4), { map, rng: r } = gen; const H = { x: 14, z: 14, w: 216, h: 156 };
     gen.room(H.x, H.z, H.w, H.h, { ceil: 6.4, wall: 1, floor: 0, top: 0, name: 'Hall' }); const cold = gen.room(240, 20, 56, 96, { ceil: 4.2, wall: 0, floor: 1, top: 1, name: 'Cold store' }); gen.gap(cold, 'w', 12, 9, 10); gen.gap(cold, 'w', 74, 9, 10);
@@ -51,6 +51,7 @@ export default {
         liftcall: (u) => (F.fuses < 3 ? { label: 'No power' } : F.lift ? { label: '' } : { label: 'Call the freight lift', act: () => { F.lift = 1; t = 34; g.audio.play('click', { vol: 0.8 }); motor = g.audio.play('liftmotor', { loop: true, x: L.x, y: 3, z: L.z, vol: 1, ref: 7, bus: 'env', fade: 2 }); g.ui.sub('It is coming. It is very loud. Get away from it and hide.', 6); g.noise(u.x, u.z, 60, 'metal'); } }),
         exit: () => ({ label: F.lift === 2 ? 'Send the lift down' : '', act: () => { L.door.target = 0; g.audio.play('door_shutter', { vol: 0.9 }); g.audio.play('liftmotor', { vol: 0.6 }); g.player.frozen = 3; setTimeout(() => g.complete('lift'), 1700); } })
       },
+      targets: () => { const loose = g.items.list.filter((i) => i.kind === 'fuse'); return F.fuses < 3 ? ((g.inv.c.fuse || 0) + F.fuses < 3 && loose.length ? loose : g.gen.inter.filter((u) => u.kind === 'fusebox')) : !F.lift ? g.gen.inter.filter((u) => u.kind === 'liftcall') : F.lift === 2 ? g.gen.inter.filter((u) => u.kind === 'exit') : []; },
       objective: () => (F.fuses < 3 ? `Find ceramic fuses for the freight lift. Fitted ${F.fuses} of 3, carrying ${g.inv.c.fuse || 0}.` : !F.lift ? 'Call the freight lift from the loading bay. It will not be quiet.' : F.lift === 1 ? 'Stay away from the noise until the lift arrives.' : 'The lift is waiting in the loading bay.'),
       update(dt) { if (F.lift === 1) { t -= dt; if ((this.n = (this.n || 0) - dt) < 0) { this.n = 6; g.noise(L.x, L.z, 55, 'metal'); } if (t < 0) { F.lift = 2; motor?.stop(1); g.audio.play('ding', { x: L.x, y: 2, z: L.z, vol: 1, max: 90, ref: 5 }); L.door.target = 1; g.audio.play('door_shutter', { x: L.x, y: 1, z: L.z, vol: 1, max: 80, ref: 5 }); lamp(true); g.noise(L.x, L.z, 40, 'metal'); g.ui.sub('A bell rings in the loading bay.', 5); g.autosave(); } } }
     };

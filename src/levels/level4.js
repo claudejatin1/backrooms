@@ -12,7 +12,7 @@ export default {
     ambient: [0.009, 0.011, 0.014], bounce: [0.4, 0.44, 0.48], fog: 0.017, fogColor: [0.84, 0.95, 1], wet: 0.4, grime: 0.75, exposure: 1.12, tint: [0.96, 1, 1.03], lift: [0.05, 0.22, 0.42], sat: 0.82, con: 0.5
   },
   ambience: { bed: 'hum', events: ['phone', 'steps', 'door', 'creak', 'phone', 'voice', 'fall'], music: 0.45 },
-  creatures: [{ kind: 'tenant', n: 2, delay: 40, gap: 90 }, { kind: 'concierge', n: 1, delay: 330 }],
+  creatures: [{ kind: 'tenant', n: 2, delay: 35, gap: 70 }, { kind: 'concierge', n: 1, delay: 180 }],
   generate(seed, o = {}) {
     const S = 268, gen = new Gen(seed, S, S, 2.7), { map, rng: r } = gen, win = (gen.data.windows = []); map.carve(8, 8, 252, 252, { wall: 0 });
     // a core of lifts, washrooms and meeting rooms, then blocks of offices and open plan around it
@@ -58,6 +58,7 @@ export default {
       },
       onNote(o) { if (o.memo !== undefined) { F.memo[o.memo] = D.code[o.memo]; F.clues.push(`Login digit ${o.memo + 1} is ${D.code[o.memo]}`); g.autosave(); } },
       unlock(d) { if (d.lock === 'card' && g.inv.has('card')) { g.audio.play('ok', { vol: 0.6 }); return true; } return false; },
+      targets: () => (!F.shelf ? (F.memo.every((d) => d !== null) ? g.gen.inter.filter((u) => u.kind === 'terminal') : g.items.list.filter((i) => i.memo !== undefined && F.memo[i.memo] === null)) : !g.inv.has('card') ? g.items.list.filter((i) => i.kind === 'card') : g.gen.inter.filter((u) => u.kind === 'exit')),
       objective: () => (!F.shelf ? (F.memo.every((d) => d !== null) ? `Log in at the boardroom terminal: ${F.memo.join(' ')}.` : `Find the four department memos: ${F.memo.filter((d) => d !== null).length} of 4. The terminal is in the boardroom.`) : !g.inv.has('card') ? "Find the Director's office behind the bookcase. Follow the LIBRARY signs." : 'Use the access card on the door to the stairs.')
     };
   }

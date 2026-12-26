@@ -9,7 +9,7 @@ export default {
     walls: [{ tex: 'tiles', c: ['#79857a', '#616c61', '#1a1f17'] }, { tex: 'concrete', c: ['#4f554b', '#3b4138', '#141711'] }], floors: [{ tex: 'tiles', c: ['#5e6a60', '#4b564d', '#12160f'], scale: 3 }, { tex: 'slab' }], ceils: [{ tex: 'concrete', c: ['#474c42', '#343930', '#11140e'] }], trims: [{ h: 0.12, d: 0.08, y: 1.05, color: '#5d6558', tile: T.STONE, prof: [[0, 0], [0.8, 0.1], [1, 0.4], [1, 0.8], [0.8, 1], [0, 1]] }],
     ambient: [0.006, 0.01, 0.007], bounce: [0.36, 0.46, 0.36], fog: 0.014, fogColor: [0.78, 1, 0.84], wet: 1, grime: 1, exposure: 1.4, tint: [0.92, 1.02, 0.92], lift: [0.05, 0.32, 0.16], sat: 0.9, con: 0.55, water: HI, waterTone: [0.035, 0.06, 0.035], dustN: 0.5
   },
-  ambience: { bed: 'waterbed', bed2: 'wind', events: ['drip', 'splash', 'drip', 'groan', 'splash', 'voice'], music: 0.5 }, creatures: [{ kind: 'wake', n: 1, delay: 30 }, { kind: 'vigil', n: 1, delay: 160 }],
+  ambience: { bed: 'waterbed', bed2: 'wind', events: ['drip', 'splash', 'drip', 'groan', 'splash', 'voice'], music: 0.5 }, creatures: [{ kind: 'wake', n: 1, delay: 20 }, { kind: 'vigil', n: 1, delay: 100 }],
   generate(seed, o = {}) {
     const S = 260, gen = new Gen(seed, S, S, 5.6), { map, rng: r } = gen, H = gen.room(40, 34, 180, 180, { ceil: 5.6, wall: 1, floor: 0, top: 0, name: 'Cistern' }), P = 20, pil = [];
     // pillars, with a few missing and a few that ought to be
@@ -43,6 +43,7 @@ export default {
         exit: () => ({ label: F.plug ? 'Drop through the drain' : '', hold: 0.8, act: () => g.complete('drain') })
       },
       update(dt) { if (!hatch) { hatch = drain(g, plug); } hatch.k += ((F.plug ? 1 : 0) - hatch.k) * Math.min(1, dt * 1.2); hatch.lid.position.y = 0.03 + hatch.k * 0.9; hatch.lid.position.x = plug.x + hatch.k * 1.5; hatch.lid.rotation.z = -hatch.k * 0.5; },
+      targets: () => (n() < 2 ? g.gen.inter.filter((u) => u.kind === 'valve' && !g.flag('u:' + u.id)) : g.gen.inter.filter((u) => u.kind === 'dials').filter(() => !F.plug).concat(F.plug ? g.gen.inter.filter((u) => u.kind === 'exit') : [])),
       objective: () => (n() < 2 ? `Drain the hall: turn the two sluice wheels, ${n()} of 2. Wading is loud. Climb onto dry blocks when the ripples come.` : !F.plug ? 'Set the four dials by the floor plug. The marks are painted on the pillars, some of them low down. Smallest first.' : 'The drain in the middle of the hall is open.')
     };
   }

@@ -35,6 +35,8 @@ export class Entity {
   // chase with periodic replanning; steers straight when the way is open
   pursue(dt, speed, x, z) { this.repath -= dt; const d = Math.hypot(x - this.x, z - this.z); if (this.repath < 0 || !this.path) { this.repath = clamp(d * 0.04, 0.22, 0.7); const o = this.path; if (!this.pathTo(x, z)) this.path = o && this.pi < o.length ? o : null; } return this.walk(dt, speed, 10); }
   roam(min = 8, max = 30, near) { const g = this.g; for (let i = 0; i < 14; i++) { const k = g.ents.randomCell(); if (k < 0) return false; const x = ((k % g.map.w) + 0.5) * U, z = (((k / g.map.w) | 0) + 0.5) * U, c = near || this, d = Math.hypot(x - c.x, z - c.z); if (d < min || d > max || g.gen.rooms[g.map.room[k]]?.shelter) continue; if (this.pathTo(x, z)) return true; } return false; }
+  // put in the player's way by the director; each kind decides what that means
+  stage() { this.aware = 0; const p = this.g.player; this.last = { x: p.x, z: p.z }; this.state = S.IDLE; this.go(this.entrance || S.WATCH); this.root.visible = true; }
   // ---- attack ----
   strike(dmg, reach = 1.5) { const p = this.g.player; if (this.dist < reach && this.los(1.4)) { this.g.surv.damage(dmg, this.kind, this); const d = this.dist || 1; p.vx += ((p.x - this.x) / d) * 3.5; p.vz += ((p.z - this.z) / d) * 3.5; p.kick = 0.12; return true; } return false; }
   // pull the player out of a hiding place it saw being used

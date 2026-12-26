@@ -39,12 +39,13 @@ export default {
     if (fl === 0) gen.placeItems('crowbar', 1, { spread: true, min: 0.2 }); supplies(gen, { battery: 3, medkit: 1, tea: 1, bottle: 2, flare: 1, k: o.supply ?? 1 }); gen.loot(LOOT, 0.5); return gen;
   },
   setup(g) {
-    const F = g.flags, K = g.gen.data.plan, L = g.gen.data.lobby; this.creatures = [[{ kind: 'concierge', n: 1, delay: 55 }], [{ kind: 'concierge', n: 1, delay: 35 }, { kind: 'tenant', n: 1, delay: 100 }], [{ kind: 'concierge', n: 1, delay: 25 }, { kind: 'vigil', n: 1, delay: 80 }]][g.floor];
+    const F = g.flags, K = g.gen.data.plan, L = g.gen.data.lobby; this.creatures = [[{ kind: 'concierge', n: 1, delay: 35 }], [{ kind: 'concierge', n: 1, delay: 28 }, { kind: 'tenant', n: 1, delay: 80 }], [{ kind: 'concierge', n: 1, delay: 25 }, { kind: 'vigil', n: 1, delay: 80 }]][g.floor];
     const ride = (f) => { g.freeze(); g.audio.play('liftmotor', { vol: 0.7 }); g.ui.fade(1, 1).then(() => { g.audio.play('ding', { vol: 0.6 }); g.rebuild(f, L); }); };
     return {
       use: { liftcall: () => ({ label: 'Use the lift', act: () => { const cr = g.inv.has('crank'); g.ui.choice('Lift', cr ? 'The crank fits the governor below the buttons. It turns one way.' : 'Three buttons, and a hole below them where a crank should go.', [...[0, 1, 2].map((f) => [`Floor ${f + 1}${f === g.floor ? ' (you are here)' : ''}`, () => ride(f), f === g.floor]), [cr ? 'Basement' : 'Basement (needs the brass crank)', () => { g.audio.play('liftmotor', { vol: 0.9 }); g.audio.play('crowbar', { vol: 0.8 }); g.player.frozen = 3; setTimeout(() => g.complete('lift'), 1500); }, !cr]]); } }) },
       unlock(d) { if (d.lock === 'key' && g.inv.hasTag('key', 'Room ' + d.no)) { g.inv.takeTag('key', 'Room ' + d.no); g.ui.toast('The key turns, and stays in the lock.'); g.autosave(); return true; } return false; },
       onItem(o) { if (o.kind === 'key' || o.kind === 'crank') { F[o.kind + (o.tag || '')] = 1; g.autosave(); } },
+      targets: () => { const want = g.items.list.filter((i) => i.kind === (g.floor === 2 ? 'crank' : 'key')); return want.length && (!g.floor || g.inv.hasTag('key', 'Room ' + (g.floor === 1 ? K.two : K.three)) || F['keyRoom ' + (g.floor === 1 ? K.two : K.three)]) ? want : g.gen.inter.filter((u) => u.kind === 'liftcall'); },
       objective: () => (g.inv.has('crank') ? 'Fit the crank in the lift and go to the Basement. Follow the LIFTS signs.' : g.inv.hasTag('key', 'Room ' + K.three) || F['keyRoom ' + K.three] ? `Take the lift to floor 3 and search room ${K.three}.` : g.inv.hasTag('key', 'Room ' + K.two) || F['keyRoom ' + K.two] ? `Take the lift to floor 2 and search room ${K.two}.` : 'Find a room key somewhere on floor 1. Keep looking at the Concierge.')
     };
   }

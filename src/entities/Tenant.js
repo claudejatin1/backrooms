@@ -4,6 +4,7 @@ import { Entity, S, clamp, damp, dampAng } from './Entity.js';
 export class Tenant extends Entity {
   constructor(g, m) { super(g, 'tenant', m); this.stare = 0; this.headY = 0; this.mur = 6; this.decoy = false; }
   enter(s) { if (s === S.CHASE) { this.sound('tenant_scream', { vol: 1, max: 70, ref: 3 }); this.g.dir.scare(0.9); this.lost = 0; } if (s === S.WATCH) { this.stare = 0; this.wt = 18 + Math.random() * 25; } if (s === S.LISTEN) this.sound('tenant_neck', { vol: 0.8 }); }
+  stage() { super.stage(); this.wt = 2.5; }
   hear(n) { if (this.decoy || this.state === S.CHASE || this.state === S.ATTACK) return; const d = Math.hypot(n.x - this.x, n.z - this.z); if (d < n.r * 0.75) { this.last = { x: n.x, z: n.z }; if (n.kind === 'glass' || n.kind === 'metal') { this.go(S.INVESTIGATE); } else if (d < 5) this.twitch = 0.5; } }
   update(dt) {
     this.base(dt); const g = this.g, p = g.player, d = this.dist; this.fear = 0; if ((this.mur -= dt) < 0) { this.mur = 7 + Math.random() * 12; if (d < 18 && this.state !== S.CHASE) this.sound('tenant_murmur', { vol: 0.35, ref: 1.4 }); } this.twitch = Math.max(0, (this.twitch || 0) - dt); if (this.decoy) { this.anim(dt); return; }

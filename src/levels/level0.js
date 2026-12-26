@@ -16,7 +16,7 @@ export default {
     ambient: [0.013, 0.011, 0.006], bounce: [0.62, 0.5, 0.26], fog: 0.021, fogColor: [1, 0.93, 0.66], wet: 0.55, grime: 1, exposure: 1.12, tint: [1.03, 1.0, 0.86], lift: [0.5, 0.4, 0.1], sat: 0.94, con: 0.62
   },
   ambience: { bed: 'hum', events: ['door', 'steps', 'creak', 'buzz', 'phone', 'knock'], music: 0 },
-  creatures: [{ kind: 'vigil', n: 1, delay: 100 }, { kind: 'tenant', n: 1, delay: 260 }],
+  creatures: [{ kind: 'tenant', n: 1, delay: 42 }, { kind: 'vigil', n: 1, delay: 110 }],
   generate(seed, o = {}) {
     const S = 320, gen = new Gen(seed, S, S, 2.7), { map, rng } = gen, B = 4, N = 26, hx = [], hz = [];
     map.carve(B, B, N * P, N * P, { wall: 0 });
@@ -83,17 +83,18 @@ export default {
     for (const t of [['do not sit'], ['the hum is', 'counting'], ['LEFT', 'LEFT', 'LEFT', 'left?'], ['it only looks', 'when you do'], ['I have been', 'to this room'], ['turn them OFF']]) gen.wallSign(any, rng.f(0.9, 1.3), 1.3, 0.35 * t.length, hand(t, { drip: rng.chance(0.4) }));
     for (let i = 0; i < 5; i++) gen.wallSign(any, 1.7, 0.7, 0.24, plate(rng.pick([['WAITING AREA', 'continued'], ['ROOM 0', 'see room 0'], ['QUIET PLEASE'], ['FORMS', 'none left'], ['INTERVIEWS', 'in progress']]), { bg: '#2e2413', fg: '#c7b069' }));
     // --- puzzle pieces ---
-    const G3 = rng.shuffle(['stair', 'eye', 'lamp', 'key', 'wave', 'door']).slice(0, 3), sw = []; const cand = []; for (let i = 0; i < 60; i++) { const w = gen.wallMount('_', (r) => any(r) && r.room !== start.id && r.room !== exit.id, 1.2, { only: true, sep: 1.4 }); if (w && gen.reach(w.x, w.z) > 0) cand.push(w); }
-    gen.spread(cand, 3, 0.25, [{ x: exit.cx, z: exit.cz }]).forEach((w, i) => { const u = gen.use('breaker', w.x, 1.25, w.z, { rot: w.rot, glyph: G3[i], r: 0.4 }); sw.push(u); gen.sign({ x: w.x + Math.sin(w.rot) * 0.01, y: 1.72, z: w.z + Math.cos(w.rot) * 0.01, ry: w.rot, w: 0.36, h: 0.36, draw: glyphPlate(G3[i]) }); });
+    const G3 = rng.shuffle(['stair', 'eye', 'lamp', 'key', 'wave', 'door']).slice(0, 3), sw = []; const cand = []; for (let i = 0; i < 60; i++) { const w = gen.wallMount('_', (r) => any(r) && r.room !== start.id && r.room !== exit.id, 1.2, { only: true, sep: 1.4 }); const q = w ? gen.reach(w.x, w.z) : 0; if (q > 0 && (q < gen.maxD * 0.6 || i > 48 && cand.length < 6)) cand.push(w); }
+    gen.spread(cand, 3, 0.25, [{ x: exit.cx, z: exit.cz }]).forEach((w, i) => { const u = gen.use('breaker', w.x, 1.25, w.z, { rot: w.rot, glyph: G3[i], r: 0.4 }); sw.push(u); gen.light(w.x + Math.sin(w.rot) * 0.3, w.z + Math.cos(w.rot) * 0.3, { fix: 'cage', wallFix: true, px: w.x, pz: w.z, rot: w.rot, y: 2.2, I: 1.1, radius: 6.5, w: 0.2, d: 0.2, panel: false, color: [1, 0.16, 0.08], group: 'brk' + i, keep: true }); gen.sign({ x: w.x + Math.sin(w.rot) * 0.01, y: 1.72, z: w.z + Math.cos(w.rot) * 0.01, ry: w.rot, w: 0.36, h: 0.36, draw: glyphPlate(G3[i]) }); });
     gen.data.glyphs = G3; gen.sign({ x: exit.cx, y: 2.3, z: ez + (side > 0 ? -0.012 : 0.012), ry: side > 0 ? Math.PI : 0, w: 1.5, h: 0.5, draw: (g, w, h) => G3.forEach((n, i) => glyphPlate(n)(Object.assign(g), 0, 0) || 0) }); gen.signs.pop();
     G3.forEach((n, i) => gen.sign({ x: exit.cx + (i - 1) * 0.55, y: 2.36, z: ez + (side > 0 ? -0.012 : 0.012), ry: side > 0 ? Math.PI : 0, w: 0.36, h: 0.36, draw: glyphPlate(n) }));
     gen.placeItems('note', 2, { spread: true, min: 0.2, data: (i) => ({ note: ['w2', 'w5'][i] }) }); supplies(gen, { battery: 5, bottle: 6, k: o.supply ?? 1 }); gen.loot(LOOT, 0.55);
+    for (const u of sw) arrows(gen, u, 9, 'BREAKER', { filter: (w) => any(w) && w.room !== exit.id, bg: '#4a130c', fg: '#ffc9a8' });
     arrows(gen, { x: exit.cx, z: exit.cz }, 16, 'WAY OUT', { filter: (w) => any(w) && w.room !== exit.id, bg: '#2e2413', fg: '#c7b069' });
     return gen;
   },
   setup(g) {
     const d = g.gen.data, sw = g.gen.inter.filter((u) => u.kind === 'breaker'), lamps = g.gen.lights.filter((l) => l.group === 'exit'), E = d.exit, off = () => sw.filter((u) => g.flag('u:' + u.id)).length;
-    const apply = () => lamps.forEach((l, i) => { l.on = i % 3 >= off(); }); apply();
+    const apply = () => { lamps.forEach((l, i) => { l.on = i % 3 >= off(); }); sw.forEach((u, i) => g.light.group('brk' + i, !g.flag('u:' + u.id))); }; apply();
     // the door is modelled in full but only shows itself in darkness
     const geo = new Geo(), door = new THREE.Group(), leaf = new THREE.Group(), face = new Geo(); geo.mat('#4a3c1e', T.WOOD, 0.7); for (const s of [-1, 1]) geo.box(s * 0.56, 0, 0.03, 0.12, 2.16, 0.08, 0.01); geo.box(0, 2.08, 0.03, 1.24, 0.12, 0.08, 0.01); face.push(0, 0, 0, 0, 0, 0); DOORS.hotel.leaf(face, 1.0, 2.06, {}); face.pop();
     const a = new THREE.Mesh(geo.build(), g.world.mP), b = new THREE.Mesh(face.build(), g.world.mP); b.position.x = 0.5; leaf.position.set(-0.5, 0, 0.035); leaf.add(b); const seam = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 2.06), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.5, 0.75) })); seam.position.set(0, 1.03, 0.015); door.add(a, leaf, seam); door.position.set(E.x, 0, E.z); door.rotation.y = E.rot; door.visible = false; g.world.group.add(door); const glow = g.light.add({ x: E.x + Math.sin(E.rot) * 0.5, y: 0.5, z: E.z + Math.cos(E.rot) * 0.5, color: [1, 0.6, 0.28], I: 0, r: 7 }); glow.keep = true;
@@ -103,7 +104,8 @@ export default {
         breaker: (u) => (g.flag('u:' + u.id) ? { label: '' } : { label: 'Throw the breaker', act: () => { g.setFlag('u:' + u.id); g.act.setPart(u, true); g.audio.play('breaker', { x: u.x, y: 1.3, z: u.z, vol: 1 }); g.noise(u.x, u.z, 14, 'metal'); apply(); g.light.outage(u.x, u.z, 9, 14, { wave: true }); g.audio.play('powerdown', { vol: 0.5, bus: 'env' }); g.dir.menace = 0.5; const n = off(); g.ui.sub(n < 3 ? `Somewhere, a third of a room goes dark. ${3 - n} left.` : 'The exit hall is dark now. Something in it relaxes.', 5); g.autosave(); } }),
         exit: () => ({ label: k > 0.7 ? 'Open the door' : '', act: () => { if (opening) return; opening = 0.01; g.audio.play('door_wood', { vol: 0.9 }); g.player.frozen = 3; setTimeout(() => g.complete('exit'), 1300); } })
       },
-      objective: () => (!g.inv.has('flashlight') ? 'Look for something useful at the reception desk.' : off() < 3 ? `Turn off the lights in the exit hall. Marked breakers thrown: ${off()} of 3. Follow the WAY OUT signs to see the marks.` : 'Go to the dark exit hall. The door is shy of light, so do not shine a torch at it.'),
+      targets: () => (!g.inv.has('flashlight') ? g.items.list.filter((i) => i.kind === 'flashlight') : off() < 3 ? g.gen.inter.filter((u) => u.kind === 'breaker' && !g.flag('u:' + u.id)) : [E]),
+      objective: () => (!g.inv.has('flashlight') ? 'Look for something useful at the reception desk.' : off() < 3 ? `Turn off the lights in the exit hall. Breakers thrown: ${off()} of 3. Each has a red lamp over it. Follow the arrow or the red BREAKER signs.` : 'Go to the dark exit hall. The door is shy of light, so do not shine a torch at it.'),
       update(dt) {
         const near = Math.hypot(E.x - g.player.x, E.z - g.player.z); if (off() < 3 || near > 26) { glow.I = 0; door.visible = false; k = 0; return; }
         const lit = g.light.beam(E.x + Math.sin(E.rot) * 0.4, 1.3, E.z + Math.cos(E.rot) * 0.4) > 0.05 || !!g.fx.flareNear(E.x, E.z, 5); k = Math.max(0, Math.min(1, k + (lit && !opening ? -dt * 3.5 : dt * 0.55))); if (lit && k < 0.05 && !told && near < 9) { told = true; g.ui.sub('For a moment there was a door there.', 4); }

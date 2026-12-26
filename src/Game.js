@@ -91,7 +91,7 @@ export class Game {
     if (this.loading) return; this.loading = true; this.state = 'load'; this.input.active = false; this.audio.stopAll(0.5); const L = LEVELS[id];
     try {
       this.ui.loading(L, 0.02, true); await nextFrame(); await nextFrame(); this.level = L; await this._build(L, this.levelSeed(id), { supply: this.diff.supply, floor: this.floor, hard: this.diff.name === 'hard' });
-      const s = pos ? { x: pos[0], z: pos[1], yaw: pos[2] } : this.gen.spawn; this.player.reset(s.x, s.z, s.yaw); this.surv.tilt = 0; this.items.build(this.gen, this.taken); this.act.build(this.gen); this.haz.build(this.gen); this.logic = L.setup ? L.setup(this) : {}; this.ents.prepare(L); if (pos) for (const q of this.ents.queue) q.t *= 0.45; this.dir.reset(); this.trailPts = [];
+      const s = pos ? { x: pos[0], z: pos[1], yaw: pos[2] } : this.gen.spawn; this.player.reset(s.x, s.z, s.yaw); this.surv.tilt = 0; this.items.build(this.gen, this.taken); this.act.build(this.gen); this.haz.build(this.gen); this.logic = L.setup ? L.setup(this) : {}; this.ents.prepare(L); if (pos) for (const q of this.ents.queue) q.t *= 0.45; this.dir.reset(); this.ui.guide.reset(); this.trailPts = [];
       this._sound(L); this.audio.warm(SOUNDS); this.ui.loading(L, 0.97); await nextFrame(); this._prime(); this.ui.hud(); if (fresh || !pos) this.autosave();
       await this.ui.fade(1, 0.25); this.loading = false; this.resume(); this.ui.fade(0, 1.6); if (fresh || !pos) { this.ui.title(L); if (L.intro) this.ui.sub(L.intro, 7); if (id === 0) { setTimeout(() => this.ui.hint('move'), 5000); } } this.dir.calmT = 30;
     } catch (e) { this.loading = false; console.error(e); this.ui.error('Something went wrong while building this floor. Reloading usually fixes it. Your progress is saved.'); }
@@ -151,7 +151,7 @@ export class Game {
     else if (st === 'dead') { this.deadT += dt; this.time += dt; const p = this.player, k = this.killer; p.frozen = 1; if (k && !k.gone && k.x !== undefined) { const a = Math.atan2(p.x - k.x, p.z - k.z), d = ((a - p.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI; p.yaw += d * Math.min(1, dt * 9); p.pitch = damp(p.pitch, 0.12, 6, dt); } p.h = damp(p.h, 0.34, this.deadT > 0.5 ? 4 : 0.4, dt); this.surv.tilt = damp(this.surv.tilt, 1.1, this.deadT > 0.5 ? 3 : 0, dt); this.post.u.uHurt.value = 1; for (const e of this.ents.list) e.update(dt * 0.4); this.light.update(dt, this.cam); }
     else { // paused: hold the picture, save the battery
       this.audio.listener(this.cam, dt); if ((this.idle = (this.idle || 0) + 1) % 6) return; this._draw(0); return; }
-    this.player.camera(this.cam, dt, this.time); this.world.cull(this.cam, this.time); this.fx.update(dt); this.audio.listener(this.cam, dt); this._draw(dt); if ((this.uT = (this.uT || 0) - dt) < 0 && st === 'play') { this.uT = 0.1; this.ui.tick(); }
+    this.player.camera(this.cam, dt, this.time); this.world.cull(this.cam, this.time); this.fx.update(dt); this.ui.guide.update(dt); this.audio.listener(this.cam, dt); this._draw(dt); if ((this.uT = (this.uT || 0) - dt) < 0 && st === 'play') { this.uT = 0.1; this.ui.tick(); }
   }
   step(dt, inp) {
     this.time += dt; this.stat.t += dt; const S = this.surv, was = S.inShelter; this.player.update(dt, inp); S.update(dt); if (this.state !== 'play') return; if (S.inShelter && !was) { this.autosave(); this.ui.toast('Shelter. Progress saved.', 3); }

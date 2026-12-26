@@ -10,7 +10,7 @@ export default {
     ambient: [0.004, 0.007, 0.009], bounce: [0.34, 0.42, 0.44], fog: 0.026, fogColor: [0.75, 0.95, 1], wet: 0.8, grime: 1, exposure: 1.25, tint: [0.93, 1, 1.02], lift: [0.05, 0.3, 0.4], sat: 0.85, con: 0.55
   },
   ambience: { bed: 'hum', bed2: 'rumble', events: ['spark', 'clang', 'groan', 'spark', 'steps', 'machine'], music: 0.4 },
-  creatures: [{ kind: 'vigil', n: 1, delay: 60 }, { kind: 'tenant', n: 1, delay: 150 }],
+  creatures: [{ kind: 'vigil', n: 1, delay: 40 }, { kind: 'tenant', n: 1, delay: 95 }],
   generate(seed, o = {}) {
     const gen = new Gen(seed, 292, 270, 3), { map, rng: r } = gen;
     const sw = gen.room(112, 104, 68, 50, { ceil: 5.2, wall: 1, floor: 0, top: 1, name: 'Switch hall' }), gA = gen.room(16, 20, 66, 46, { ceil: 5.4, wall: 1, floor: 2, top: 1, name: 'Generator A' }), gB = gen.room(214, 196, 62, 50, { ceil: 5.4, wall: 1, floor: 2, top: 1, name: 'Generator B' });
@@ -48,6 +48,7 @@ export default {
         exit: () => ({ label: 'Climb down', hold: 1, act: () => g.complete('ladder') })
       },
       update(dt) { if (trip > 0 && (trip -= dt) <= 0) for (const u of lev) g.act.setPart(u, false); },
+      targets: () => (!both() ? I.filter((u) => u.kind === 'gen' && !F.gens[u.n]) : !F.done ? lev : g.gen.inter.filter((u) => u.kind === 'exit')),
       objective: () => (!both() ? `Start both generators: ${F.gens[0] + F.gens[1]} of 2. They will be heard.` : !F.done ? `Throw the four breakers in the switch hall in the painted order. ${F.seq} of 4 held. Numbered marks are painted in the generator halls, transformer yard and control room.` : 'Follow the LADDER signs to the open blast door.')
     };
   }

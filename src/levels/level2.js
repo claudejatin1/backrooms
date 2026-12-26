@@ -10,7 +10,7 @@ export default {
     ambient: [0.012, 0.005, 0.004], bounce: [0.5, 0.26, 0.18], fog: 0.032, fogColor: [1, 0.72, 0.58], wet: 1, grime: 1, exposure: 1.3, tint: [1.05, 0.96, 0.9], lift: [0.5, 0.12, 0.05], sat: 0.95, con: 0.5
   },
   ambience: { bed: 'machine', bed2: 'rumble', events: ['groan', 'clang', 'drip', 'knock', 'groan', 'machine'], music: 0.4 },
-  creatures: [{ kind: 'hark', n: 1, delay: 45 }, { kind: 'hark', n: 1, delay: 210 }],
+  creatures: [{ kind: 'hark', n: 1, delay: 35 }, { kind: 'hark', n: 1, delay: 150 }],
   generate(seed, o = {}) {
     const N = 9, P = 30, S = N * P + 24, gen = new Gen(seed, S, S, 2.35), { map, rng: r } = gen, at = (i) => 16 + i * P, W = 6, E = new Set(), key = (a, b) => (a < b ? a + '_' + b : b + '_' + a);
     // tunnels: a spanning tree plus loops so there is nearly always a way round
@@ -46,7 +46,8 @@ export default {
       use: {
         valve: (u) => (g.flag('u:' + u.id) ? { label: '' } : { label: 'Turn the red wheel', hold: 4.5, turn: 1, sound: 'valve', noise: 9, act: () => { g.setFlag('u:' + u.id); g.audio.play('metalgroan', { vol: 0.8, bus: 'env' }); g.player.shake(0.5); g.noise(u.x, u.z, 24, 'metal'); apply(); const k = n(); g.ui.sub(k < 3 ? `The pressure drops by a third. ${3 - k} to go.` : 'The pipes go quiet. Far off, a heavy door lifts.', 5); if (k === 3) g.audio.play('door_heavy', { vol: 0.6, bus: 'env' }); g.autosave(); } }),
         exit: () => ({ label: 'Climb down the shaft', hold: 1, act: () => g.complete('shaft') })
-      }, objective: () => (n() < 3 ? `Close the red wheels in the boiler rooms: ${n()} of 3. Rest in the cool side rooms.` : 'The steam has cleared. Follow the SHAFT signs to the way down.')
+      }, targets: () => (n() < 3 ? g.gen.inter.filter((u) => u.kind === 'valve' && !g.flag('u:' + u.id)) : g.gen.inter.filter((u) => u.kind === 'exit')),
+      objective: () => (n() < 3 ? `Close the red wheels in the boiler rooms: ${n()} of 3. Rest in the cool side rooms.` : 'The steam has cleared. Follow the SHAFT signs to the way down.')
     };
   }
 };

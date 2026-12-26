@@ -6,6 +6,7 @@ export class Vigil extends Entity {
     super(g, 'vigil', m); this.gaze = 0; this.fear = 0; const L = m.spec.lights, geo = new THREE.SphereGeometry(1, 6, 5); this.lm = new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 4.6, 3.4), fog: false }); this.eyes = L.map(([x, y, z, r]) => { const e = new THREE.Mesh(geo, this.lm); e.position.set(x, y, z); e.scale.setScalar(r); e.userData = { r, q: Math.random() * 9 }; m.b.head.add(e); return e; }); this.lvl = 0;
   }
   enter(s) { if (s === S.WATCH) { this.lvl = 0; this.gaze = 0; this.unseen = 0; if (!this.hum) this.hum = this.loop('vigil_hum', 0.0, { y: 2, ref: 2.5 }); } if (s === S.CHASE) { this.sound('vigil_rush', { vol: 1, max: 60 }); this.g.dir.scare(0.8); } if (s === S.RETREAT) this.sound('vigil_rush', { vol: 0.35, rate: 0.6 }); }
+  stage() { super.stage(); this.lvl = 0.3; this.st = 0; this.had = false; }
   // a dark place with a view of the player
   findDark(min, max) { const g = this.g, p = g.player, m = g.map; let best = null, bs = -1; for (let i = 0; i < 70; i++) { const k = g.ents.randomCell(); if (k < 0) break; const x = ((k % m.w) + 0.5) * 0.3, z = (((k / m.w) | 0) + 0.5) * 0.3, d = Math.hypot(x - p.x, z - p.z); if (d < min || d > max || g.world.rad.S[k] > 0.3 || m.ceil[k] < 2.35 || g.gen.rooms[m.room[k]]?.shelter) continue; const see = m.los(x, z, p.x, p.z, 2.2, 1.5, g.world.doorClosed), s = (see ? 2 : 0) + Math.random() - g.world.rad.S[k] * 2; if (s > bs) { bs = s; best = { x, z, see }; } } return best; }
   update(dt) {

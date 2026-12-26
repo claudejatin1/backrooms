@@ -9,7 +9,7 @@ export default {
     trims: [{ h: 0.14, d: 0.03, color: '#3a2c24', tile: T.PLASTIC }, { h: 0.1, d: 0.08, y: 3.2, color: '#7d3a2c', tile: T.PLASTIC, prof: [[0, 0], [1, 0.1], [1, 0.9], [0, 1]] }],
     ambient: [0.012, 0.009, 0.013], bounce: [0.5, 0.42, 0.42], fog: 0.015, fogColor: [1, 0.88, 0.9], wet: 0.5, grime: 0.8, exposure: 1.22, tint: [1.02, 0.97, 1.01], lift: [0.3, 0.12, 0.42], sat: 0.95, con: 0.5
   },
-  ambience: { bed: 'wind', bed2: 'hum', events: ['chime', 'steps', 'fall', 'voice', 'creak', 'chime'], music: 0.7 }, creatures: [{ kind: 'tenant', n: 2, delay: 40, gap: 80 }, { kind: 'concierge', n: 1, delay: 200 }],
+  ambience: { bed: 'wind', bed2: 'hum', events: ['chime', 'steps', 'fall', 'voice', 'creak', 'chime'], music: 0.7 }, creatures: [{ kind: 'tenant', n: 2, delay: 32, gap: 60 }, { kind: 'concierge', n: 1, delay: 140 }],
   generate(seed, o = {}) {
     const gen = new Gen(seed, 372, 214, 6), { map, rng: r } = gen, C = gen.room(70, 92, 270, 28, { ceil: 6, wall: 0, floor: 0, top: 0, name: 'Arcade' }), pz = gen.room(156, 74, 64, 64, { ceil: 7.4, wall: 0, floor: 0, top: 0, name: 'Plaza' });
     const store = gen.room(10, 62, 58, 88, { ceil: 3.8, wall: 1, floor: 1, top: 1, name: 'Department store' }); for (const z of [98]) map.carve(68, z, 2, 16, { ceil: 3.2, wall: 1, floor: 1, top: 1, keep: true });
@@ -43,6 +43,7 @@ export default {
         if (run > 3.5 && !this.sp) { this.sp = true; for (let i = 0; i < 3; i++) { const c = g.ents.cellNear(p.x - 9, p.z, 9, 17, true); if (c) { const e = g.ents.create('tenant', c.x, c.z); e.last = { x: p.x, z: p.z }; e.go('chase'); } } } if (this.sp && (this.nz = (this.nz || 0) - dt) < 0) { this.nz = 2.5; for (const e of g.ents.list) if (e.kind === 'tenant' && !e.decoy && e.state !== 'chase' && e.state !== 'attack') { e.last = { x: p.x, z: p.z }; e.go(e.dist < 30 ? 'chase' : 'investigate'); } }
         if (Math.hypot(p.x - X.x, p.z - X.z) < 2.6) g.complete('doors');
       },
+      targets: () => (F.shut ? [X] : n() < 3 ? g.items.list.filter((i) => i.kind === 'receipt') : g.gen.inter.filter((u) => u.kind === 'clock')),
       objective: () => (F.shut ? 'It is closing time. Run for the front doors, east.' : n() < 3 ? `Find the till receipts with pieces of closing time: ${n()} of 3. Search the shops.` : 'Set the plaza clock to closing time.')
     };
   }

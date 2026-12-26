@@ -3,7 +3,7 @@
 import { Entity, S, clamp, damp } from './Entity.js';
 import { QUICK, ITEMS } from '../player/Inventory.js';
 export class Concierge extends Entity {
-  constructor(g, m) { super(g, 'concierge', m); this.bell = 8; this.luT = 20; this.pat = 0; this.reach = 0; }
+  constructor(g, m) { super(g, 'concierge', m); this.entrance = S.STALK; this.bell = 8; this.luT = 20; this.pat = 0; this.reach = 0; }
   enter(s) { if (s === S.CHASE) { this.sound('concierge_laugh', { vol: 1, ref: 3, max: 60 }); this.g.dir.scare(0.7); } }
   hear(n) { if (n.kind === 'glass') this.pat = Math.max(0, this.pat - 6); }
   update(dt) {

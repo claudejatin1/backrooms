@@ -1,7 +1,7 @@
 // THE HARK is blind. It patrols, stops, listens, and goes to where a sound was made.
 import { Entity, S, clamp, damp } from './Entity.js';
 export class Hark extends Entity {
-  constructor(g, m) { super(g, 'hark', m); this.radius = 0.45; this.clickT = 2; this.stepA = 0; }
+  constructor(g, m) { super(g, 'hark', m); this.entrance = S.INVESTIGATE; this.radius = 0.45; this.clickT = 2; this.stepA = 0; }
   enter(s) { const g = this.g; if (s === S.CHASE) { this.sound('hark_scream', { vol: 1, max: 80, ref: 3 }); g.dir.scare(0.9); g.ui.hint('hark'); this.lost = 0; this.pause = 0.75; } if (s === S.LISTEN) { this.lt = 1.6 + Math.random() * 2.2; this.sound('hark_click', { vol: 0.75, ref: 2.4 }); } if (s === S.SEARCH) this.legs = 3; if (s === S.INVESTIGATE) this.sound('hark_growl', { vol: 0.6 }); }
   hear(n) {
     if (this.state === S.ATTACK || n.by === this || n.kind === 'edoor') return; const d = Math.hypot(n.x - this.x, n.z - this.z), clear = this.g.map.los(this.x, this.z, n.x, n.z, 9, 9, this.g.world.doorClosed), r = n.r * (clear ? 1 : 0.62) * this.g.diff.ear; if (d > r) return; const loud = 1 - d / r; this.last = { x: n.x, z: n.z }; const own = n.kind === 'step' || n.kind === 'breath' || n.kind === 'locker';
