@@ -44,9 +44,9 @@ export function vault(gen, r, frag, o = {}) {
 }
 // A small room dug into solid ground beside open floor, joined by a crawl duct or a short passage.
 export function nook(gen, w, h, o = {}) {
-  const m = gen.map, r = gen.rng; for (let t = 0; t < 900; t++) {
+  const m = gen.map, r = gen.rng; gen.measure(); for (let t = 0; t < 900; t++) {
     const x = r.i(4, m.w - w - 5), z = r.i(4, m.h - h - 5); let ok = true; for (let j = z - 2; j < z + h + 2 && ok; j++) for (let i = x - 2; i < x + w + 2; i++) if (!m.solid[m.i(i, j)] || m.resv[m.i(i, j)]) { ok = false; break; } if (!ok) continue; if (o.far && Math.hypot((x + w / 2) * U - o.far.x, (z + h / 2) * U - o.far.z) < (o.min || 20)) continue;
-    const q = gen.room(x, z, w, h, { ceil: 2.4, seal: true, border: 1, ...o }), v = gen.ventTo(q, undefined, { want: 4, max: t > 500 ? 30 : 14, ...(o.crawl ? {} : { ceil: Math.min(2.2, o.ceil || 2.4) }) }); if (v) return Object.assign(q, { v }); gen.rooms.pop(); m.fill(x, z, w, h); for (let j = z - 1; j <= z + h; j++) for (let i = x - 1; i <= x + w; i++) { m.resv[m.i(i, j)] = 0; m.room[m.i(i, j)] = -1; }
+    const q = gen.room(x, z, w, h, { ceil: 2.4, seal: true, border: 1, ...o }), v = gen.ventTo(q, undefined, { want: 4, reach: true, max: t > 500 ? 30 : 14, ...(o.crawl ? {} : { ceil: Math.min(2.2, o.ceil || 2.4) }) }); if (v) return Object.assign(q, { v }); gen.rooms.pop(); m.fill(x, z, w, h); for (let j = z - 1; j <= z + h; j++) for (let i = x - 1; i <= x + w; i++) { m.resv[m.i(i, j)] = 0; m.room[m.i(i, j)] = -1; }
   } return null;
 }
 // The two rooms every floor owes the player.

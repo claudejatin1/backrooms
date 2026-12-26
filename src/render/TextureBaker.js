@@ -101,7 +101,7 @@ export const RECIPES = {
   void mat(vec2 uv,out vec3 c,out float h,out float r,out float m){
    vec2 g=uv*vec2(4.,3.); float col=floor(g.x); vec2 q=fract(g+vec2(0.,mod(col,2.)*.5))-.5; q.y*=1.33; float d=orn(q*1.0); float wr=fbm(uv,5.,6); float ink=1.-ss(-.004,.010,d);
    float th=.5+.5*sin((uv.x+uv.y)*6.2831*170.); c=mix(uC1,uC1*.72,wr); c=mix(c,uC2*(.75+.3*th),ink*.75*ss(.2,.55,wr+.2)); float st=ss(.56,.78,fbm(uv+.4,3.,6)); c=mix(c,uC3,st*.55);
-   float peel=ss(.70,.72,fbm(uv+.8,6.,6)); c=mix(c,vec3(.32,.27,.2)*(.7+.4*wr),peel*.8); h=.5+.18*ink+.06*th-.4*peel+.15*fbm(uv,12.,3); r=mix(.85,.5,ink)+.1*wr; m=0.; }`, c: ['#5a1f1c', '#8a5a2c', '#1d0f0a'] },
+   float peel=ss(.785,.80,fbm(uv+.8,7.,6)); c=mix(c,vec3(.23,.165,.11)*(.6+.5*wr),peel*.8); h=.5+.18*ink+.06*th-.4*peel+.15*fbm(uv,12.,3); r=mix(.85,.5,ink)+.1*wr; m=0.; }`, c: ['#5a1f1c', '#8a5a2c', '#1d0f0a'] },
   hotelcarpet: { size: 2.4, depth: 0.010, glsl: `
   void mat(vec2 uv,out vec3 c,out float h,out float r,out float m){
    vec2 g=uv*4.; vec2 q=fract(g)-.5; vec2 a=abs(q); float dm=a.x+a.y; float fan=length(vec2(a.x,a.y)-vec2(.5,.5)); float eye=length(q*vec2(1.,1.7));
@@ -121,7 +121,7 @@ export const RECIPES = {
   // --- Mall ------------------------------------------------------------------------
   terrazzo: { size: 2.4, depth: 0.001, glsl: `
   void mat(vec2 uv,out vec3 c,out float h,out float r,out float m){
-   vec3 w=wor(uv,60.),w2=wor(uv+.4,130.); float ch=ss(.02,.10,w.y-w.x)*step(.45,w.z),c2=ss(.02,.12,w2.y-w2.x)*step(.6,w2.z); c=uC1*(.92+.12*fbm(uv,6.,5)); c=mix(c,mix(uC2,vec3(.55,.5,.42),fract(w.z*7.)),ch*.8); c=mix(c,mix(uC3,uC2,fract(w2.z*9.)),c2*.55);
+   vec3 w=wor(uv,60.),w2=wor(uv+.4,130.); float ch=ss(.02,.10,w.y-w.x)*step(.45,w.z),c2=ss(.02,.12,w2.y-w2.x)*step(.6,w2.z); c=uC1*(.92+.12*fbm(uv,6.,5)); c=mix(c,mix(uC2,vec3(.5,.46,.39),fract(w.z*7.)),ch*.5); c=mix(c,mix(uC3,uC2,fract(w2.z*9.)),c2*.3);
    vec2 q=fract(uv*2.)-.5; float j=max(line(.5-abs(q.x),.006),line(.5-abs(q.y),.006)); c=mix(c,vec3(.25,.2,.1),j); float d=ss(.45,.75,fbm(uv+.7,3.,6)); c*=1.-.35*d; h=.5-.1*j; r=.14+.42*d+.1*fbm(uv,20.,3); m=.5*j; }`, c: ['#8f8577', '#5a3f38', '#33413f'] },
   stripwall: { size: 3.0, depth: 0.012, glsl: `
   void mat(vec2 uv,out vec3 c,out float h,out float r,out float m){
@@ -138,7 +138,7 @@ const ATLAS = /* glsl */`
 void tile(int id,vec2 uv,out vec3 c,out float h,out float r,out float m){
  float a=fbm(uv,4.,6),b=fbm(uv+.3,32.,4); c=vec3(.92+.16*a); h=.5; r=.5; m=0.;
  if(id==0){ c=vec3(.90+.14*b); c*=1.-.25*ss(.55,.75,a); h=.5+.15*vn(uv*160.,vec2(160.)); r=.52+.25*a; }
- else if(id==1){ float ch=ss(.62,.64,fbm(uv+.2,7.,6)); float s=ss(.70,.76,fbm2(uv,vec2(5.,90.),3)); c=vec3(.88+.18*a); c=mix(c,vec3(.55,.33,.20)*(.5+.8*b),ch); c*=1.+.2*s; h=.5-.35*ch-.06*s+.03*b; r=.42+.45*ch+.12*a; m=.25*(1.-ch); }
+ else if(id==1){ float ch=ss(.735,.76,fbm(uv+.2,13.,6)+.05*b); float s=ss(.70,.76,fbm2(uv,vec2(5.,90.),3)); c=vec3(.88+.18*a); c=mix(c,vec3(.55,.33,.20)*(.5+.8*b),ch); c*=1.+.2*s; h=.5-.35*ch-.06*s+.03*b; r=.42+.45*ch+.12*a; m=.25*(1.-ch); }
  else if(id==2){ float g=fbm2(uv+vec2(.06*fbm(uv,3.,3),0.),vec2(22.,2.),5); float l=fbm2(uv,vec2(120.,4.),3); c=mix(vec3(1.1,1.05,1.),vec3(.58,.52,.47),ss(.3,.7,g)); c*=.86+.22*l; c*=1.-.3*ss(.6,.75,a); h=.5+.25*l+.12*g; r=.55+.25*l; }
  else if(id==3){ vec2 q=uv*90.; float w=.5+.5*sin(q.x*6.2831)*sin(q.y*6.2831); float k=vn(uv*220.,vec2(220.)); c=vec3(.62+.3*w+.25*k); c*=1.-.45*ss(.55,.75,a); h=.5*w+.4*k; r=.95; }
  else if(id==4){ float co=.5+.5*sin(uv.x*6.2831*64.); c=vec3(.9+.05*co+.12*b); c*=1.-.3*ss(.55,.75,a); float cr=ss(.70,.72,fbm(uv+.6,9.,4)); c*=1.-.15*cr; h=.5+.10*co+.2*a-.2*cr; r=.92; }

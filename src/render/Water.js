@@ -33,7 +33,7 @@ export class Water {
     const c = this.cam, y = this.y, e = cam.matrixWorld.elements, eye = this.v[0].set(e[12], 2 * y - e[13], e[14]), at = this.v[1].set(e[12] - e[8], 2 * y - e[13] + e[9], e[14] - e[10]), up = this.v[2].set(-e[4], e[5], -e[6]).negate();
     c.matrixWorld.lookAt(eye, at, up).setPosition(eye); c.matrixWorldInverse.copy(c.matrixWorld).invert(); c.projectionMatrix.copy(cam.projectionMatrix); this.u.uVP.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
     const P = c.projectionMatrix.elements; this.pl.set(this.v[3].set(0, 1, 0), -y + 0.01).applyMatrix4(c.matrixWorldInverse); const n = this.pl.normal, cp = this.cp.set(n.x, n.y, n.z, this.pl.constant), q = this.qv.set((Math.sign(n.x) + P[8]) / P[0], (Math.sign(n.y) + P[9]) / P[5], -1, (1 + P[10]) / P[14]); cp.multiplyScalar(2 / cp.dot(q)); P[2] = cp.x; P[6] = cp.y; P[10] = cp.z + 1; P[14] = cp.w; c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
-    const r = g.r, vm = g.light.vm, vis = vm?.visible; this.mesh.visible = false; if (vm) vm.visible = false; r.shadowMap.autoUpdate = false; r.setRenderTarget(this.rt); r.clear(); r.render(g.scene, c); r.setRenderTarget(null); r.shadowMap.autoUpdate = true; this.mesh.visible = true; if (vm) vm.visible = vis;
+    const r = g.r, vm = g.light.vm, vis = vm?.visible; this.mesh.visible = false; if (vm) vm.visible = false; r.shadowMap.autoUpdate = !g.light.spot.shadow.map; r.setRenderTarget(this.rt); r.clear(); r.render(g.scene, c); r.setRenderTarget(null); r.shadowMap.autoUpdate = true; this.mesh.visible = true; if (vm) vm.visible = vis;
   }
   dispose() { this.rt?.dispose(); this.mat.dispose(); this.mesh.geometry.dispose(); this.mesh.removeFromParent(); }
 }

@@ -100,7 +100,7 @@ export class Game {
   async rebuild(floor = this.floor, pos) { const s = this.snapshot(); s.floor = floor; if (pos) s.pos = pos; this.restore(s); }
   async _build(L, seed, o) {
     const p = PRESETS[this.qName]; Object.assign(this.q, p); this.stale = false; this.clearWorld(); this.baker.size = p.tex; this.mats.setQuality({ pbr: p.pbr, detail: p.detail, lampref: p.lampref, atmos: p.steps > 0, dyn: p.dyn });
-    const gen = (this.gen = L.generate(seed, o)); this.map = gen.map; for (const l of gen.lights) if (l.fix) l.fix = gen.prop(l.fix, l.x, l.z, l.rot || 0, { y: l.hang || (l.wallFix ? l.y : gen.map.ceil[gen.map.at(l.x, l.z)]), lit: l.on ? 1 : 0, solid: false }); else if (l.fixProp) l.fix = l.fixProp;
+    const gen = (this.gen = L.generate(seed, o)); this.map = gen.map; for (const l of gen.lights) if (l.fix) l.fix = gen.prop(l.fix, l.px ?? l.x, l.pz ?? l.z, l.rot || 0, { y: l.hang || (l.wallFix ? l.y : gen.map.ceil[gen.map.at(l.x, l.z)]), lit: l.on ? 1 : 0, solid: false }); else if (l.fixProp) l.fix = l.fixProp;
     gen.map.wallRuns(); gen.measure(); for (const d of gen.doors) { if (this.flag('sec:' + d.id)) d.open = 1; if (d.open) d.target = 1; }
     this.world = new World(gen, L.theme, this.kit); this.waterY = L.theme.water ?? -10; await this.world.build((v) => this.ui?.loading(L, v * 0.9)); this.scene.add(this.world.group); this.level = L; this.audio.map = this.map; this.audio.doorClosed = this.world.doorClosed; this.light.viewmodel(this.world.mP); this.light.dyn = []; this.look();
     if (L.theme.water !== undefined) { this.water = new Water(this); this.water.resize(this.post.w, this.post.h, this.q); } this.fx.build();
