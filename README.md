@@ -12,6 +12,12 @@ To keep a copy, download `unlet.html`. It is the whole game in one file and open
 
 To work on the source, serve the folder with any static server (`npx serve .`), because ES modules do not load from `file://`. After changing it, run `npm i esbuild && node tools/build.mjs` to rebuild `unlet.html`.
 
+## Install it
+
+On the [live page](https://claudejatin1.github.io/backrooms/), choose **Install app** or **Add to Home screen** in the browser menu. On an iPhone use Share, then *Add to Home Screen*. The game gets its own icon, opens full screen and works offline.
+
+`manifest.webmanifest`, `icons/` and `sw.js` make this work. `sw.js` fetches new files whenever there is a connection, so it needs no change when the game is updated.
+
 ## Controls
 
 | | Desktop | Touch |
